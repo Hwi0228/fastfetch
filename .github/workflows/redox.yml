@@ -23,7 +23,12 @@ jobs:
     steps:
       - name: Install CMake
         run: |
-          apt-get update -qq
+          find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+            -exec sed -i \
+              -e 's|http://archive.ubuntu.com|https://archive.ubuntu.com|g' \
+              -e 's|http://security.ubuntu.com|https://security.ubuntu.com|g' \
+              {} +
+          apt-get update -qq -o Acquire::Retries=3
           apt-get install -y --no-install-recommends cmake
           cmake --version
 
