@@ -1463,20 +1463,28 @@ elseif(GNU OR Redox)
         src/detection/camera/camera_nosupport.c
    )
    if(Redox)
-       # Redox has its own scheme-based filesystem discovery.
-       # The GNU process backends are specific to GNU Hurd (libps).
-       # Reuse the Unix process implementations for the initial Redox port.
-       list(REMOVE_ITEM LIBFASTFETCH_SRC
-           src/detection/disk/disk_linux.c
-           src/detection/processes/processes_gnu.c
-           src/detection/top/top_gnu.c
-       )
-       list(APPEND LIBFASTFETCH_SRC
-           src/detection/disk/disk_redox.c
-           src/detection/processes/processes_linux.c
-           src/detection/top/top_linux.c
-       )
-   endif()
+        # Redox has its own scheme-based filesystem discovery.
+        # Reuse Unix process implementations for the initial Redox port.
+        list(REMOVE_ITEM LIBFASTFETCH_SRC
+            src/detection/disk/disk_linux.c
+            src/detection/displayserver/linux/displayserver_linux.c
+            src/detection/displayserver/linux/wayland/wayland.c
+            src/detection/displayserver/linux/wayland/mutter.c
+            src/detection/displayserver/linux/common.c
+            src/detection/displayserver/linux/drm.c
+            src/detection/displayserver/linux/wmde.c
+            src/detection/displayserver/linux/xcb.c
+            src/detection/displayserver/linux/xlib.c
+            src/detection/processes/processes_gnu.c
+            src/detection/top/top_gnu.c
+        )
+        list(APPEND LIBFASTFETCH_SRC
+            src/detection/disk/disk_redox.c
+            src/detection/displayserver/displayserver_redox.c
+            src/detection/processes/processes_linux.c
+            src/detection/top/top_linux.c
+        )
+    endif()
 endif()
 
 if(ENABLE_TRACER)
