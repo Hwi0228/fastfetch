@@ -1466,6 +1466,7 @@ elseif(GNU OR Redox)
         # Redox has its own scheme-based filesystem discovery.
         # Reuse Unix process implementations for the initial Redox port.
         list(REMOVE_ITEM LIBFASTFETCH_SRC
+            src/detection/loadavg/loadavg_sunos.c
             src/detection/disk/disk_linux.c
             src/detection/displayserver/linux/displayserver_linux.c
             src/detection/displayserver/linux/wayland/wayland.c
@@ -1480,6 +1481,7 @@ elseif(GNU OR Redox)
             src/detection/gpu/gpu_gnu.c
         )
         list(APPEND LIBFASTFETCH_SRC
+            src/detection/loadavg/loadavg_nosupport.c
             src/detection/disk/disk_redox.c
             src/detection/displayserver/displayserver_redox.c
             src/detection/processes/processes_linux.c
