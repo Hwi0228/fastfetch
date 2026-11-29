@@ -189,6 +189,15 @@ jobs:
               response = client.recv(4096)
               print(response.decode("utf-8", "replace"), flush=True)
               print("Sent Redox Orbital VT shortcut (F3)", flush=True)
+
+              # The default Redox desktop account is "user" with an empty password.
+              # Complete the graphical login instead of ending the VM at orblogin.
+              time.sleep(5)
+              for key in ("u", "s", "e", "r", "ret", "ret"):
+                  client.sendall(f"sendkey {key}\\n".encode("ascii"))
+                  time.sleep(0.4)
+              print("Submitted default Redox user login (blank password)", flush=True)
+              time.sleep(20)
           finally:
               client.close()
           PY
