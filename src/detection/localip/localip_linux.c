@@ -545,6 +545,7 @@ const char* ffDetectLocalIps(const FFLocalIpOptions* options, FFlist* results) {
         FF_DEBUG("Cleaned up interface address structures");
     }
 
+#if !defined(__redox__)
     if ((options->showType & FF_LOCALIP_TYPE_MTU_BIT) || (options->showType & FF_LOCALIP_TYPE_SPEED_BIT)
 #ifdef __sun
         || (options->showType & FF_LOCALIP_TYPE_MAC_BIT)
@@ -1004,6 +1005,8 @@ const char* ffDetectLocalIps(const FFLocalIpOptions* options, FFlist* results) {
             FF_DEBUG("Failed to create socket for interface property retrieval");
         }
     }
+
+#endif // !defined(__redox__)
 
     FF_DEBUG("Local IP detection completed, found %u interfaces", results->length);
     return nullptr;
