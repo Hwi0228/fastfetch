@@ -186,6 +186,9 @@ static void getExePath(FFPlatform* platform) {
             break;
         }
     }
+#else
+    // This platform has no supported executable-path lookup in this implementation.
+    size_t exePathLen = 0;
 #endif
     if (exePathLen > 0) {
         ffStrbufEnsureFree(&platform->exePath, PATH_MAX);
