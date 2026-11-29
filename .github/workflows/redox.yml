@@ -196,8 +196,11 @@ jobs:
               time.sleep(5)
               client.sendall(b"sendkey shift-tab\n")
               time.sleep(0.5)
-              client.sendall(b"sendkey ctrl+a\n")
-              time.sleep(0.2)
+              # Ctrl+A is not handled as select-all by this text field;
+              # erase the prefilled four-character username explicitly.
+              for _ in range(8):
+                  client.sendall(b"sendkey backspace\n")
+                  time.sleep(0.1)
               for key in ("r", "o", "o", "t"):
                   client.sendall(f"sendkey {key}\n".encode())
                   time.sleep(0.15)
