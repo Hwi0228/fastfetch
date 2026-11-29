@@ -1421,7 +1421,7 @@ elseif(GNU OR Redox)
         src/detection/displayserver/linux/xcb.c
         src/detection/displayserver/linux/xlib.c
         src/detection/font/font_linux.c
-        src/detection/gpu/gpu_redox.c
+        src/detection/gpu/gpu_gnu.c
         src/detection/gpu/gpu_pci.c
         src/detection/gtk_qt/gtk.c
         src/detection/host/host_nosupport.c
@@ -1477,12 +1477,14 @@ elseif(GNU OR Redox)
             src/detection/displayserver/linux/xlib.c
             src/detection/processes/processes_gnu.c
             src/detection/top/top_gnu.c
+            src/detection/gpu/gpu_gnu.c
         )
         list(APPEND LIBFASTFETCH_SRC
             src/detection/disk/disk_redox.c
             src/detection/displayserver/displayserver_redox.c
             src/detection/processes/processes_linux.c
             src/detection/top/top_linux.c
+            src/detection/gpu/gpu_redox.c
         )
     endif()
 endif()
