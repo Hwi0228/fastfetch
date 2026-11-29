@@ -1463,13 +1463,16 @@ elseif(GNU OR Redox)
         src/detection/camera/camera_nosupport.c
    )
    if(Redox)
+       # Redox has its own scheme-based filesystem discovery.
        # The GNU process backends are specific to GNU Hurd (libps).
        # Reuse the Unix process implementations for the initial Redox port.
        list(REMOVE_ITEM LIBFASTFETCH_SRC
+           src/detection/disk/disk_linux.c
            src/detection/processes/processes_gnu.c
            src/detection/top/top_gnu.c
        )
        list(APPEND LIBFASTFETCH_SRC
+           src/detection/disk/disk_redox.c
            src/detection/processes/processes_linux.c
            src/detection/top/top_linux.c
        )
