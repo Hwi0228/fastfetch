@@ -7,7 +7,6 @@
 #include "common/strutil.h"
 #include "common/path.h"
 
-#include <sys/sysinfo.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -809,8 +808,8 @@ bool ffCPUQualcommSnapdragonToName(FFstrbuf* name, char* compatibles) {
         return error;
     }
 
-    cpu->coresLogical = (uint16_t) get_nprocs_conf();
-    cpu->coresOnline = (uint16_t) get_nprocs();
+    cpu->coresLogical = (uint16_t) sysconf(_SC_NPROCESSORS_CONF);
+    cpu->coresOnline = (uint16_t) sysconf(_SC_NPROCESSORS_ONLN);
     cpu->packages = getPackageCount(&cpuinfo);
     cpu->coresPhysical = (uint16_t) ffStrbufToUInt(&physicalCoresBuffer, 0); // physical cores in single package
     if (cpu->coresPhysical > 0 && cpu->packages > 1) {
@@ -1070,8 +1069,8 @@ static const char* detectPhysicalCores(FFCPUResult* cpu) {
     #endif
 
 [[maybe_unused]] static const char* detectCPUOthers(const FFCPUOptions* options, FFCPUResult* cpu) {
-    cpu->coresLogical = (uint16_t) get_nprocs_conf();
-    cpu->coresOnline = (uint16_t) get_nprocs();
+    cpu->coresLogical = (uint16_t) sysconf(_SC_NPROCESSORS_CONF);
+    cpu->coresOnline = (uint16_t) sysconf(_SC_NPROCESSORS_ONLN);
 
     #if __ANDROID__
     detectAndroid(cpu);
