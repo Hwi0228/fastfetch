@@ -21,6 +21,12 @@ jobs:
       options: --device /dev/kvm
 
     steps:
+      - name: Install CMake
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends cmake
+          cmake --version
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
