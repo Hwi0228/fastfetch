@@ -42,9 +42,6 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Haiku")
     set(Haiku TRUE CACHE BOOL "..." FORCE)
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Redox")
     set(Redox TRUE CACHE BOOL "..." FORCE)
-    # Reuse the conservative GNU/POSIX source set until Redox-specific
-    # detection backends are implemented.
-    set(GNU TRUE CACHE BOOL "..." FORCE)
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "GNU")
     set(GNU TRUE CACHE BOOL "..." FORCE)
 elseif(NOT APPLE AND NOT WIN32)
@@ -1386,7 +1383,7 @@ elseif(Haiku)
     else()
         list(APPEND LIBFASTFETCH_SRC src/detection/loadavg/loadavg_nosupport.c)
     endif()
-elseif(GNU)
+elseif(GNU OR Redox)
     list(APPEND LIBFASTFETCH_SRC
         src/common/impl/dbus.c
         src/common/impl/io_unix.c
@@ -1465,6 +1462,18 @@ elseif(GNU)
         src/detection/wmtheme/wmtheme_linux.c
         src/detection/camera/camera_nosupport.c
    )
+   if(Redox)
+       # The GNU process backends are specific to GNU Hurd (libps).
+       # Reuse the Unix process implementations for the initial Redox port.
+       list(REMOVE_ITEM LIBFASTFETCH_SRC
+           src/detection/processes/processes_gnu.c
+           src/detection/top/top_gnu.c
+       )
+       list(APPEND LIBFASTFETCH_SRC
+           src/detection/processes/processes_linux.c
+           src/detection/top/top_linux.c
+       )
+   endif()
 endif()
 
 if(ENABLE_TRACER)
