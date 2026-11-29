@@ -199,12 +199,12 @@ jobs:
               client.sendall(b"sendkey ctrl+a\n")
               time.sleep(0.2)
               for key in ("r", "o", "o", "t"):
-                  client.sendall(f"sendkey {key}\\n".encode())
+                  client.sendall(f"sendkey {key}\n".encode())
                   time.sleep(0.15)
               client.sendall(b"sendkey tab\n")
               time.sleep(0.3)
               for key in ("p", "a", "s", "s", "w", "o", "r", "d"):
-                  client.sendall(f"sendkey {key}\\n".encode())
+                  client.sendall(f"sendkey {key}\n".encode())
                   time.sleep(0.15)
               client.sendall(b"sendkey tab\n")
               time.sleep(0.3)
