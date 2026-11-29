@@ -194,7 +194,7 @@ jobs:
               # Complete the graphical login instead of ending the VM at orblogin.
               time.sleep(5)
               for key in ("u", "s", "e", "r", "ret", "ret"):
-                  client.sendall(f"sendkey {key}\\n".encode("ascii"))
+                  client.sendall(f"sendkey {key}\n".encode("ascii"))
                   time.sleep(0.4)
               print("Submitted default Redox user login (blank password)", flush=True)
               time.sleep(20)
