@@ -190,17 +190,29 @@ jobs:
               print(response.decode("utf-8", "replace"), flush=True)
               print("Sent Redox Orbital VT shortcut (F3)", flush=True)
 
-              # The password field is focused initially. Tab to the Login
-              # button and activate it; Enter in the password field alone
-              # does not submit this Orbital login form.
+              # Start with the password field focused. Move back to the
+              # username field, replace it with root, then enter Redox's
+              # default root password and activate the Login button.
               time.sleep(5)
-              client.sendall(b"sendkey tab\n")
+              client.sendall(b"sendkey shift-tab\n")
               time.sleep(0.5)
+              client.sendall(b"sendkey ctrl+a\n")
+              time.sleep(0.2)
+              for key in ("r", "o", "o", "t"):
+                  client.sendall(f"sendkey {key}\\n".encode())
+                  time.sleep(0.15)
+              client.sendall(b"sendkey tab\n")
+              time.sleep(0.3)
+              for key in ("p", "a", "s", "s", "w", "o", "r", "d"):
+                  client.sendall(f"sendkey {key}\\n".encode())
+                  time.sleep(0.15)
+              client.sendall(b"sendkey tab\n")
+              time.sleep(0.3)
               client.sendall(b"sendkey ret\n")
               time.sleep(1)
               response = client.recv(4096)
               print(response.decode("utf-8", "replace"), flush=True)
-              print("Activated the Redox login button with an empty password", flush=True)
+              print("Submitted Redox login as root", flush=True)
               time.sleep(20)
           finally:
               client.close()
