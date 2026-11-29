@@ -22,15 +22,9 @@ jobs:
 
     steps:
       - name: Install CMake
-        run: |
-          find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
-            -exec sed -i \
-              -e 's|http://archive.ubuntu.com|https://archive.ubuntu.com|g' \
-              -e 's|http://security.ubuntu.com|https://security.ubuntu.com|g' \
-              {} +
-          apt-get update -qq -o Acquire::Retries=3
-          apt-get install -y --no-install-recommends cmake
-          cmake --version
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.x'
 
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
