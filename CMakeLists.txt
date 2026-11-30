@@ -1479,6 +1479,7 @@ elseif(GNU OR Redox)
             src/detection/processes/processes_gnu.c
             src/detection/top/top_gnu.c
             src/detection/gpu/gpu_gnu.c
+            src/detection/users/users_linux.c
         )
         list(APPEND LIBFASTFETCH_SRC
             src/detection/loadavg/loadavg_nosupport.c
@@ -1487,6 +1488,7 @@ elseif(GNU OR Redox)
             src/detection/processes/processes_linux.c
             src/detection/top/top_linux.c
             src/detection/gpu/gpu_redox.c
+            src/detection/users/users_redox.c
         )
     endif()
 endif()
