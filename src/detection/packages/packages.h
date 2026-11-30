@@ -69,7 +69,7 @@ bool ffPackagesReadCache(FFstrbuf* cacheDir, FFstrbuf* cacheContent, const char*
 bool ffPackagesReadCacheKey(FFstrbuf* cacheDir, FFstrbuf* cacheContent, uint64_t cacheKey, const char* packageId, uint32_t* result);
 bool ffPackagesWriteCache(FFstrbuf* cacheDir, FFstrbuf* cacheContent, uint32_t num_elements);
 
-#if defined(__linux__) || defined(__APPLE__) || defined(__GNU__)
+#if defined(__linux__) || defined(__APPLE__) || defined(__GNU__) || defined(__redox__)
 uint32_t ffPackagesGetNix(FFstrbuf* baseDir, const char* dirname);
 #endif
 #ifndef _WIN32
