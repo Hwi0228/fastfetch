@@ -28,10 +28,17 @@ const char* ffDetectUptime(FFUptimeResult* result) {
 #endif
 #ifndef __GNU__
     struct timespec uptime;
+#ifdef __redox__
+    if (clock_gettime(CLOCK_MONOTONIC, &uptime) != 0) {
+        FF_DEBUG("clock_gettime(CLOCK_MONOTONIC) failed: %s", strerror(errno));
+        return "clock_gettime(CLOCK_MONOTONIC) failed";
+    }
+#else
     if (clock_gettime(CLOCK_BOOTTIME, &uptime) != 0) {
         FF_DEBUG("clock_gettime(CLOCK_BOOTTIME) failed: %s", strerror(errno));
         return "clock_gettime(CLOCK_BOOTTIME) failed";
     }
+#endif
 
     result->uptime = (uint64_t) uptime.tv_sec * 1000 + (uint64_t) uptime.tv_nsec / 1000000;
     result->bootTime = ffTimeGetNow() - result->uptime;
