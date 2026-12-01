@@ -10,6 +10,7 @@ permissions:
 env:
   TARGET: x86_64-unknown-redox
   REDOXER_QEMU_ARGS: "-smp 1"
+  REDOXER_USE_FUSE: "true"
 
 jobs:
   headless:
@@ -18,7 +19,10 @@ jobs:
     timeout-minutes: 20
     container:
       image: redoxos/redoxer:latest
-      options: --device /dev/kvm
+      options: >-
+        --device /dev/kvm
+        --device /dev/fuse
+        --cap-add SYS_ADMIN
 
     steps:
       - name: Install CMake
@@ -33,6 +37,7 @@ jobs:
         run: |
           mkdir -p artifacts
           ln -sfn /root/.redoxer "$HOME/.redoxer"
+          test -c /dev/fuse
           redoxer --version | tee artifacts/redoxer-version.txt
           qemu-system-x86_64 --version | head -n 1 | tee artifacts/qemu-version.txt
 
