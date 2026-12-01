@@ -4,7 +4,6 @@
 #include "common/io.h"
 #include "common/strutil.h"
 
-#include <dirent.h>
 #include <errno.h>
 #include <string.h>
 #include <sys/statvfs.h>
@@ -74,30 +73,8 @@ const char* ffDetectDisksImpl(FFDiskOptions* options, FFlist* disks) {
         return nullptr;
     }
 
-    // Redox exposes registered schemes through the root scheme at /scheme.
-    // Probe each scheme with POSIX statvfs; schemes without filesystem statistics
-    // are ignored. The memory scheme reports RAM statistics, not a disk volume.
-    FF_AUTO_CLOSE_DIR DIR* schemes = opendir("/scheme");
-    if (schemes == nullptr) {
-        FF_DEBUG("opendir(\"/scheme\") failed: %s", strerror(errno));
-        return "opendir(\"/scheme\") failed";
-    }
-
-    struct dirent* entry;
-    while ((entry = readdir(schemes)) != nullptr) {
-        if (entry->d_name[0] == '.' || ffStrEquals(entry->d_name, "memory")) {
-            continue;
-        }
-
-        FF_STRBUF_AUTO_DESTROY path = ffStrbufCreate();
-        ffStrbufSetS(&path, "/scheme/");
-        ffStrbufAppendS(&path, entry->d_name);
-
-        FF_STRBUF_AUTO_DESTROY source = ffStrbufCreate();
-        ffStrbufAppendF(&source, "scheme:%s", entry->d_name);
-
-        addDisk(options, disks, path.chars, source.chars, entry->d_name);
-    }
-
+    // RedoxFS registers the "file" scheme and exposes the root filesystem at "/".
+    // Other schemes are system services, not disk volumes.
+    addDisk(options, disks, "/", "scheme:file", "redoxfs");
     return nullptr;
 }
