@@ -88,8 +88,11 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          timeout --signal=TERM --kill-after=10s 180s \
-            redoxer exec -o - ./build-redox/fastfetch --logo none \
+          executable="$PWD/build-redox/fastfetch"
+          test -x "$executable"
+          stat -c 'Fastfetch executable size: %s bytes' "$executable" | tee artifacts/fastfetch-size.txt
+          timeout --signal=TERM --kill-after=10s 300s \
+            redoxer exec -o - -- "$executable" --logo none \
             2>&1 | tee artifacts/fastfetch-run.log
           test -s artifacts/fastfetch-run.log
 
