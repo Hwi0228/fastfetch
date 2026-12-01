@@ -81,7 +81,8 @@ jobs:
           export AR="redoxer ar"
           export CXX="redoxer cxx"
           redoxer env cmake --build build-redox --parallel 2 2>&1 | tee artifacts/fastfetch-build.log
-          file build-redox/fastfetch | tee artifacts/fastfetch-file.txt
+          test -x build-redox/fastfetch
+          printf 'Executable exists: %s\n' build-redox/fastfetch | tee artifacts/fastfetch-file.txt
 
       - name: Run Fastfetch in Redox
         shell: bash
