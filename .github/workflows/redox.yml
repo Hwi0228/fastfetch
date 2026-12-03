@@ -9,7 +9,7 @@ permissions:
 
 env:
   TARGET: x86_64-unknown-redox
-  REDOXER_QEMU_ARGS: "-smp 1"
+  REDOXER_QEMU_ARGS: "-cpu core2duo -smp 1"
   REDOXER_USE_FUSE: "true"
   REDOXER_QEMU_BINARY: qemu-system-x86_64
 
