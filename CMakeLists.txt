@@ -40,6 +40,8 @@ elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "SunOS")
     set(SunOS TRUE CACHE BOOL "..." FORCE)
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Haiku")
     set(Haiku TRUE CACHE BOOL "..." FORCE)
+elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Redox")
+    set(Redox TRUE CACHE BOOL "..." FORCE)
 elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "GNU")
     set(GNU TRUE CACHE BOOL "..." FORCE)
 elseif(NOT APPLE AND NOT WIN32)
@@ -122,7 +124,7 @@ option(ENABLE_EMBEDDED_PCIIDS "Embed pci.ids into fastfetch, requires `python`" 
 option(ENABLE_EMBEDDED_AMDGPUIDS "Embed amdgpu.ids into fastfetch, requires `python`" OFF)
 option(ENABLE_WORDEXP "Enable using of wordexp(3) if available, instead of glob(3)" ON)
 option(ENABLE_LUA "Enable lua scripting for format strings" ON)
-option(ENABLE_LIBZFS "Enable libzfs" ON)
+cmake_dependent_option(ENABLE_LIBZFS "Enable libzfs" ON "NOT Redox" OFF)
 option(ENABLE_WCWIDTH "Detect wide-width characters with wcwidth when calculating logo and separator width. Disable for a smaller and slightly faster build, but logos containing CJK/emoji may be measured too narrow and render incorrectly. Such usecases are uncommon." ON)
 set(DEFAULT_STRUCTURE "Title:Separator:OS:Host:Kernel:Uptime:Packages:Shell:Display:DE:WM:WMTheme:Theme:Icons:Font:Cursor:Terminal:TerminalFont:CPU:GPU:Memory:Swap:Disk:LocalIp:Battery:PowerAdapter:Locale:Break:Colors" CACHE STRING "Default module structure for detection")
 if(WIN32 AND NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
@@ -1381,7 +1383,7 @@ elseif(Haiku)
     else()
         list(APPEND LIBFASTFETCH_SRC src/detection/loadavg/loadavg_nosupport.c)
     endif()
-elseif(GNU)
+elseif(GNU OR Redox)
     list(APPEND LIBFASTFETCH_SRC
         src/common/impl/dbus.c
         src/common/impl/io_unix.c
@@ -1460,6 +1462,35 @@ elseif(GNU)
         src/detection/wmtheme/wmtheme_linux.c
         src/detection/camera/camera_nosupport.c
    )
+   if(Redox)
+        # Redox has its own scheme-based filesystem discovery.
+        # Reuse Unix process implementations for the initial Redox port.
+        list(REMOVE_ITEM LIBFASTFETCH_SRC
+            src/detection/loadavg/loadavg_sunos.c
+            src/detection/disk/disk_linux.c
+            src/detection/displayserver/linux/displayserver_linux.c
+            src/detection/displayserver/linux/wayland/wayland.c
+            src/detection/displayserver/linux/wayland/mutter.c
+            src/detection/displayserver/linux/common.c
+            src/detection/displayserver/linux/drm.c
+            src/detection/displayserver/linux/wmde.c
+            src/detection/displayserver/linux/xcb.c
+            src/detection/displayserver/linux/xlib.c
+            src/detection/processes/processes_gnu.c
+            src/detection/top/top_gnu.c
+            src/detection/gpu/gpu_gnu.c
+            src/detection/users/users_linux.c
+        )
+        list(APPEND LIBFASTFETCH_SRC
+            src/detection/loadavg/loadavg_nosupport.c
+            src/detection/disk/disk_redox.c
+            src/detection/displayserver/displayserver_redox.c
+            src/detection/processes/processes_linux.c
+            src/detection/top/top_linux.c
+            src/detection/gpu/gpu_redox.c
+            src/detection/users/users_redox.c
+        )
+    endif()
 endif()
 
 if(ENABLE_TRACER)

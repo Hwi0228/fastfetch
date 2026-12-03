@@ -3,6 +3,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#ifndef _WIN32
+#include <strings.h>
+#endif
 #include <ctype.h>
 
 #ifdef _WIN32

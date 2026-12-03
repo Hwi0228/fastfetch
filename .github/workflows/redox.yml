@@ -1,0 +1,111 @@
+name: Redox CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TARGET: x86_64-unknown-redox
+  REDOXER_QEMU_ARGS: "-cpu core2duo -smp 1"
+  REDOXER_USE_FUSE: "true"
+  REDOXER_QEMU_BINARY: qemu-system-x86_64
+
+jobs:
+  headless:
+    name: Redox headless runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: redoxos/redoxer:latest
+      options: >-
+        --device /dev/kvm
+        --device /dev/fuse
+        --cap-add SYS_ADMIN
+        --security-opt apparmor=unconfined
+
+    steps:
+      - name: Install CMake
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.x'
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare Redoxer cache
+        run: |
+          mkdir -p artifacts
+          ln -sfn /root/.redoxer "$HOME/.redoxer"
+          test -c /dev/fuse
+          redoxer --version | tee artifacts/redoxer-version.txt
+          qemu-system-x86_64 --version | head -n 1 | tee artifacts/qemu-version.txt
+
+      - name: Verify Redox VM boot
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout --signal=TERM --kill-after=10s 180s redoxer exec true 2>&1 | tee artifacts/redox-boot.log
+
+      - name: Configure Fastfetch for Redox
+        shell: bash
+        run: |
+          set -o pipefail
+          export CC="redoxer cc"
+          export AR="redoxer ar"
+          export CXX="redoxer cxx"
+          redoxer env cmake -S . -B build-redox \
+            -DCMAKE_SYSTEM_NAME=Redox \
+            -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_FLASHFETCH=OFF \
+            -DBINARY_LINK_TYPE=static \
+            -DENABLE_THREADS=OFF \
+            -DENABLE_IMAGE_LOGO=OFF \
+            -DENABLE_LUA=OFF \
+            -DENABLE_WCWIDTH=OFF \
+            -DENABLE_VULKAN=OFF \
+            -DENABLE_OPENCL=OFF \
+            -DENABLE_DBUS=OFF \
+            -DENABLE_EGL=OFF \
+            -DENABLE_GLX=OFF \
+            -DENABLE_WAYLAND=OFF \
+            -DENABLE_XCB_RANDR=OFF \
+            -DENABLE_XRANDR=OFF \
+            -DENABLE_GIO=OFF \
+            -DENABLE_DCONF=OFF \
+            -DENABLE_EET=OFF \
+            -DENABLE_SQLITE3=OFF \
+            2>&1 | tee artifacts/fastfetch-configure.log
+
+      - name: Compile Fastfetch for Redox
+        shell: bash
+        run: |
+          set -o pipefail
+          export CC="redoxer cc"
+          export AR="redoxer ar"
+          export CXX="redoxer cxx"
+          redoxer env cmake --build build-redox --parallel 2 2>&1 | tee artifacts/fastfetch-build.log
+          test -x build-redox/fastfetch
+          printf 'Executable exists: %s\\n' build-redox/fastfetch | tee artifacts/fastfetch-file.txt
+
+      - name: Run Fastfetch in Redox
+        shell: bash
+        run: |
+          set -o pipefail
+          executable="$PWD/build-redox/fastfetch"
+          test -x "$executable"
+          stat -c 'Fastfetch executable size: %s bytes' "$executable" | tee artifacts/fastfetch-size.txt
+          timeout --signal=TERM --kill-after=10s 300s redoxer exec "$executable" --logo none 2>&1 | tee artifacts/fastfetch-run.log
+          test -s artifacts/fastfetch-run.log
+
+      - name: Upload headless diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: redox-headless-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
